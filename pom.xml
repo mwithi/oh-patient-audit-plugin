@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+                             https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>org.isf.plugin.example</groupId>
+  <artifactId>oh-patient-audit-plugin</artifactId>
+  <version>1.0.0</version>
+  <packaging>jar</packaging>
+
+  <name>OH Patient Audit Plugin</name>
+  <description>
+    Writes a log entry whenever a patient is registered or admitted.
+    Reference implementation for the OH plugin system.
+  </description>
+
+  <properties>
+    <java.version>17</java.version>
+    <maven.compiler.source>17</maven.compiler.source>
+    <maven.compiler.target>17</maven.compiler.target>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <spi.version>1.0.0</spi.version>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.isf</groupId>
+      <artifactId>OH-plugin-spi</artifactId>
+      <version>${spi.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.isf</groupId>
+      <artifactId>OH-plugin-spi-test</artifactId>
+      <version>${spi.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>5.11.3</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.assertj</groupId>
+      <artifactId>assertj-core</artifactId>
+      <version>3.26.3</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.13.0</version>
+        <configuration><release>17</release></configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.1</version>
+      </plugin>
+    </plugins>
+  </build>
+
+  <profiles>
+    <profile>
+      <id>package-plugin</id>
+      <build>
+        <plugins>
+          <!--
+            1. generate-manifest — instantiates PatientAuditPlugin via reflection,
+               calls getDescriptor(), writes target/classes/manifest.json.
+            2. package-zip — assembles target/oh-patient-audit-plugin-1.0.0.zip
+               containing the JAR and manifest.json.
+            Run: mvn package -P package-plugin
+                 mvn package -P package-plugin -U  (if cached failure)
+          -->
+          <plugin>
+            <groupId>org.isf</groupId>
+            <artifactId>plugin-maven-plugin</artifactId>
+            <version>1.0.0</version>
+            <executions>
+              <!--
+                1. build-frontend  — runs npm run build in frontend/ if present
+                2. generate-manifest — generates manifest.json from getDescriptor()
+                3. package-zip     — assembles the distribution ZIP
+                Run: mvn clean package -P package-plugin
+                     mvn clean package -P package-plugin -Doh.plugin.skipFrontend=true  (skip npm)
+                     mvn clean package -P package-plugin -Doh.plugin.skipNpmInstall=true (skip npm install only)
+              -->
+              <execution>
+                <id>build-frontend</id>
+                <goals><goal>build-frontend</goal></goals>
+              </execution>
+              <execution>
+                <id>generate-manifest</id>
+                <goals><goal>generate-manifest</goal></goals>
+              </execution>
+              <execution>
+                <id>package-zip</id>
+                <goals><goal>package-zip</goal></goals>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
+
+</project>
