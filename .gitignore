@@ -3,3 +3,14 @@
 /.settings/
 /.project
 /.classpath
+
+node_modules/
+dist/
+build/
+coverage/
+*.log
+
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+frontend/coverage/
